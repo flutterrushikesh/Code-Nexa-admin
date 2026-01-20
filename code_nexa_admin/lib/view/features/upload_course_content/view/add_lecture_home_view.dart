@@ -1,0 +1,181 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+import 'package:code_nexa_admin/view/custom_widgets/coustomize_appbar.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../controller/lecture_controller.dart';
+
+class LecturesView extends StatelessWidget {
+  final String courseName;
+  LecturesView({super.key, required this.courseName});
+
+  final controller = Get.put(LectureController());
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: CustomAppBar(title: courseName),
+
+      body: Obx(() {
+        if (controller.lectures.isEmpty) {
+          return const Center(child: Text("No lectures added yet"));
+        }
+        return ListView.builder(
+          itemCount: controller.lectures.length,
+
+          itemBuilder: (context, index) {
+            final lecture = controller.lectures[index];
+
+            final expiresAt = (lecture["expiresAt"] as Timestamp).toDate();
+            final isExpired = DateTime.now().isAfter(expiresAt);
+
+            return Padding(
+              padding: const EdgeInsets.all(3.0),
+              child: Card(
+                shadowColor: Colors.grey.shade300,
+                elevation: 10,
+                child: ListTile(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  leading: CircleAvatar(
+                    backgroundColor: const Color(0xFF2D3C59),
+                    child: Text(
+                      '${index + 1}',
+                      style: GoogleFonts.poppins(color: Colors.white),
+                    ),
+                  ),
+                  title: Text(
+                    'Lecture ${index + 1}: ${lecture["lectureName"]}',
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  subtitle: isExpired
+                      ? Row(
+                          spacing: 10,
+                          children: [
+                            Icon(
+                              Icons.circle_rounded,
+                              color: Colors.red,
+                              size: 12,
+                            ),
+                            Text(
+                              "Link expired",
+                              style: GoogleFonts.poppins(fontSize: 12),
+                            ),
+                          ],
+                        )
+                      : Row(
+                          spacing: 10,
+                          children: [
+                            Icon(
+                              Icons.circle_rounded,
+                              color: Colors.green,
+                              size: 12,
+                            ),
+                            Text(
+                              "Link is active",
+                              style: GoogleFonts.poppins(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                ),
+              ),
+            );
+          },
+        );
+      }),
+
+      floatingActionButton: FloatingActionButton(
+        backgroundColor: const Color(0xFF2D3C59),
+        shape: CircleBorder(),
+        onPressed: () => _showAddLectureBottomSheet(),
+        child: const Icon(Icons.add, color: Colors.white),
+      ),
+    );
+  }
+
+  /// 📥 BottomSheet
+  void _showAddLectureBottomSheet() {
+    Get.bottomSheet(
+      Container(
+        padding: const EdgeInsets.all(16),
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              "Add Lecture",
+              style: GoogleFonts.poppins(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
+            TextField(
+              style: GoogleFonts.poppins(fontSize: 14),
+
+              controller: controller.lectureNameController,
+              decoration: InputDecoration(
+                labelText: "Lecture Name",
+                labelStyle: GoogleFonts.poppins(fontSize: 14),
+                border: OutlineInputBorder(),
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            TextField(
+              style: GoogleFonts.poppins(fontSize: 14),
+
+              controller: controller.videoLinkController,
+              decoration: InputDecoration(
+                labelText: "Video Link",
+                labelStyle: GoogleFonts.poppins(fontSize: 14),
+
+                border: OutlineInputBorder(),
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            Obx(
+              () => SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  style: ButtonStyle(
+                    backgroundColor: WidgetStatePropertyAll(Color(0xFF2D3C59)),
+                  ),
+                  onPressed: controller.isSaving.value
+                      ? null
+                      : controller.saveLecture,
+                  child: controller.isSaving.value
+                      ? const CircularProgressIndicator(color: Colors.white)
+                      : Text(
+                          "Save Lecture",
+                          style: GoogleFonts.poppins(
+                            fontSize: 14,
+                            color: Colors.white,
+                          ),
+                        ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      isScrollControlled: true,
+    );
+  }
+}
