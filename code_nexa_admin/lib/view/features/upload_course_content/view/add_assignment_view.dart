@@ -1,59 +1,91 @@
+import 'dart:developer';
+
+import 'package:code_nexa_admin/view/custom_widgets/coustomize_appbar.dart';
+import 'package:code_nexa_admin/view/features/upload_course_content/controller/add_assignment_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../controller/add_assignment_controller.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class AddAssignmentView extends StatelessWidget {
-  AddAssignmentView({super.key});
+  final String courseId;
+  final String lectureId;
 
-  final controller = Get.put(AddAssignmentController());
+  AddAssignmentView({
+    super.key,
+    required this.courseId,
+    required this.lectureId,
+  });
+
+  final titleCtrl = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
+    log("AddAssignmentView: courseId=$courseId, lectureId=$lectureId");
+    final controller = Get.put(
+      AssignmentController(
+        courseId: courseId,
+        lectureId: lectureId, //  auto lecture id passed
+      ),
+    );
+
     return Scaffold(
-      appBar: AppBar(title: const Text("Add Assignment")),
+      appBar: CustomAppBar(title: "Add Assignment"),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            /// Assignment Title
             TextField(
-              controller: controller.titleController,
-              decoration: const InputDecoration(
+              controller: titleCtrl,
+              style: GoogleFonts.poppins(),
+              decoration: InputDecoration(
                 labelText: "Assignment Title",
+                labelStyle: GoogleFonts.poppins(),
                 border: OutlineInputBorder(),
               ),
             ),
-
             const SizedBox(height: 16),
 
-            /// Pick PDF
-            Obx(
-              () => ListTile(
-                leading: const Icon(Icons.picture_as_pdf),
-                title: Text(
-                  controller.pdfFile.value == null
-                      ? "Select PDF"
-                      : "PDF Selected",
+            GetBuilder<AssignmentController>(
+              builder: (_) => ElevatedButton.icon(
+                style: ButtonStyle(
+                  backgroundColor: WidgetStatePropertyAll<Color>(
+                    const Color(0xFF2D3C59),
+                  ),
+                  minimumSize: WidgetStatePropertyAll<Size>(
+                    const Size.fromHeight(50),
+                  ),
                 ),
-                trailing: const Icon(Icons.upload_file),
-                onTap: controller.pickPdf,
+                icon: const Icon(Icons.picture_as_pdf, color: Colors.white),
+                label: Text(
+                  controller.pdfFile == null ? "Pick PDF" : "PDF Selected",
+                  style: GoogleFonts.poppins(color: Colors.white),
+                ),
+                onPressed: controller.pickPdf,
               ),
             ),
 
             const SizedBox(height: 24),
 
-            /// Upload Button
             Obx(
-              () => SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: controller.isUploading.value
-                      ? null
-                      : controller.uploadAssignment,
-                  child: controller.isUploading.value
-                      ? const CircularProgressIndicator(color: Colors.white)
-                      : const Text("Upload Assignment"),
+              () => ElevatedButton(
+                onPressed: controller.isLoading.value
+                    ? null
+                    : () {
+                        controller.uploadAssignment(titleCtrl.text.trim());
+                      },
+                style: ElevatedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(50),
+                  backgroundColor: const Color(0xFF2D3C59),
                 ),
+                child: controller.isLoading.value
+                    ? const CircularProgressIndicator()
+                    : Text(
+                        "Upload Assignment",
+                        style: GoogleFonts.poppins(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
               ),
             ),
           ],

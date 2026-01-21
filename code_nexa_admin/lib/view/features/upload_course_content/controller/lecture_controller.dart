@@ -1,3 +1,6 @@
+import 'dart:developer';
+
+import 'package:code_nexa_admin/view/features/upload_course_content/model/lecture_model.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -8,7 +11,7 @@ class LectureController extends GetxController {
   final lectureNameController = TextEditingController();
   final videoLinkController = TextEditingController();
 
-  final lectures = <Map<String, dynamic>>[].obs;
+  final lectures = <LectureModel>[].obs;
   final isSaving = false.obs;
 
   final _firestore = FirebaseFirestore.instance;
@@ -22,15 +25,19 @@ class LectureController extends GetxController {
 
   /// 🔁 Realtime fetch
   void fetchLectures() {
-    _firestore
+    var response = _firestore
         .collection("courses")
         .doc(courseId)
         .collection("lectures")
         .orderBy("createdAt", descending: false)
         .snapshots()
         .listen((snapshot) {
-          lectures.value = snapshot.docs.map((e) => e.data()).toList();
+          lectures.value = snapshot.docs
+              .map((e) => LectureModel.fromFirestore(e))
+              .toList();
         });
+
+    log(response.toString());
   }
 
   /// 💾 Save lecture
@@ -55,16 +62,6 @@ class LectureController extends GetxController {
               DateTime.now().add(const Duration(hours: 24)),
             ),
           });
-
-      // await _firestore
-      //     .collection("courses")
-      //     .doc(courseId)
-      //     .collection("lectures")
-      //     .add({
-      //       "lectureName": lectureNameController.text.trim(),
-      //       "videoLink": videoLinkController.text.trim(),
-      //       "createdAt": Timestamp.now(),
-      //     });
 
       lectureNameController.clear();
       videoLinkController.clear();

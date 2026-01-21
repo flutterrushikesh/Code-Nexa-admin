@@ -1,6 +1,7 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-
 import 'package:code_nexa_admin/view/custom_widgets/coustomize_appbar.dart';
+
+import 'package:code_nexa_admin/view/features/upload_course_content/view/lecture_actions.dart';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -27,15 +28,22 @@ class LecturesView extends StatelessWidget {
           itemBuilder: (context, index) {
             final lecture = controller.lectures[index];
 
-            final expiresAt = (lecture["expiresAt"] as Timestamp).toDate();
+            final expiresAt = lecture.expiresAt.toDate();
             final isExpired = DateTime.now().isAfter(expiresAt);
 
             return Padding(
-              padding: const EdgeInsets.all(3.0),
+              padding: EdgeInsets.only(bottom: 10.0),
               child: Card(
                 shadowColor: Colors.grey.shade300,
                 elevation: 10,
                 child: ListTile(
+                  onTap: () => Get.to(
+                    () => LectureActionOptions(
+                      courseId: controller.courseId,
+                      lectureId: lecture.lectureId,
+                    ),
+                  ),
+                  trailing: Icon(Icons.arrow_forward_ios),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),
@@ -47,7 +55,7 @@ class LecturesView extends StatelessWidget {
                     ),
                   ),
                   title: Text(
-                    'Lecture ${index + 1}: ${lecture["lectureName"]}',
+                    'Lecture ${index + 1}: ${lecture.lectureName}',
                     style: GoogleFonts.poppins(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
