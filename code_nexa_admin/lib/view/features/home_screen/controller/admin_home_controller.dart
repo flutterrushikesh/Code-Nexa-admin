@@ -1,15 +1,28 @@
-import 'package:code_nexa_admin/view/features/home_screen/model/course_mode.dart';
+import 'dart:developer';
+import 'dart:io';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:code_nexa_admin/view/features/home_screen/model/course_model.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:image_picker/image_picker.dart';
 
 class AdminHomeController extends GetxController {
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-
-  var courses = <CourseModel>[].obs;
-
+  /// Text Controllers
   final courseNameController = TextEditingController();
-  var selectedDate = DateTime.now().obs;
+
+  /// Date
+  Rx<DateTime> selectedDate = DateTime.now().obs;
+
+  RxList<CourseModel> courses = <CourseModel>[].obs;
+
+  /// Thumbnail
+  final ImagePicker _picker = ImagePicker();
+  Rx<File?> thumbnailFile = Rx<File?>(null);
+
+  /// Loading
+  RxBool isSaving = false.obs;
 
   @override
   void onInit() {
@@ -17,22 +30,24 @@ class AdminHomeController extends GetxController {
     fetchCourses();
   }
 
-  /// 📥 Fetch courses
-  void fetchCourses() {
-    _firestore.collection('courses').snapshots().listen((snapshot) {
-      courses.value = snapshot.docs
-          .map((doc) => CourseModel.fromMap(doc.id, doc.data()))
-          .toList();
-    });
+  Future<void> fetchCourses() async {
+    final snapshot = await FirebaseFirestore.instance
+        .collection('courses')
+        .orderBy('createdAt', descending: false)
+        .get();
+
+    courses.value = snapshot.docs
+        .map((doc) => CourseModel.fromMap(doc.data()))
+        .toList();
   }
 
-  /// 📅 Date Picker
-  void pickStartDate() async {
+  /// 📅 Pick start date
+  Future<void> pickStartDate() async {
     final picked = await showDatePicker(
       context: Get.context!,
-      initialDate: DateTime.now(),
-      firstDate: DateTime(2023),
-      lastDate: DateTime(2030),
+      initialDate: selectedDate.value,
+      firstDate: DateTime.now(),
+      lastDate: DateTime(2035),
     );
 
     if (picked != null) {
@@ -40,28 +55,80 @@ class AdminHomeController extends GetxController {
     }
   }
 
-  /// ☁ Save to Firebase
-  Future<void> saveCourse() async {
-    if (courseNameController.text.isEmpty) {
-      Get.snackbar("Error", "Course name required");
-      return;
+  /// 📷 Pick thumbnail
+  Future<void> pickThumbnail() async {
+    final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
+
+    if (image != null) {
+      thumbnailFile.value = File(image.path);
     }
+  }
 
-    final course = CourseModel(
-      id: '',
-      name: courseNameController.text.trim(),
-      startDate: selectedDate.value,
-    );
+  /// ☁️ Upload thumbnail
+  Future<String> _uploadThumbnail(String courseId) async {
+    final ref = FirebaseStorage.instance
+        .ref()
+        .child("course_thumbnails")
+        .child("$courseId.jpg");
 
-    await _firestore
-        .collection('courses')
-        .doc(courseNameController.text.trim())
-        .set(course.toMap());
+    await ref.putFile(thumbnailFile.value!);
+    return await ref.getDownloadURL();
+  }
 
-    courseNameController.clear();
-    selectedDate.value = DateTime.now();
+  Future<void> saveCourse() async {
+    try {
+      if (courseNameController.text.trim().isEmpty) {
+        Get.snackbar("Error", "Course name required");
+        return;
+      }
 
-    Get.back();
-    Get.snackbar("Success", "Course added successfully");
+      if (thumbnailFile.value == null) {
+        Get.snackbar("Error", "Please add course thumbnail");
+        return;
+      }
+
+      isSaving.value = true;
+
+      final courseId = DateTime.now().millisecondsSinceEpoch.toString();
+
+      final thumbnailUrl = await _uploadThumbnail(courseId);
+
+      CourseModel course = CourseModel(
+        courseId: courseNameController.text.trim(),
+        courseName: courseNameController.text.trim(),
+        thumbnailUrl: thumbnailUrl,
+        startDate: Timestamp.fromDate(selectedDate.value),
+        createdAt: Timestamp.now(),
+      );
+
+      /// 🔥 SAVE TO FIRESTORE
+      await FirebaseFirestore.instance
+          .collection('courses')
+          .doc(courseNameController.text.trim())
+          .set(course.toMap());
+
+      /// 🔥 UPDATE UI IMMEDIATELY
+      courses.insert(0, course); // latest on top
+
+      /// RESET
+      courseNameController.clear();
+      thumbnailFile.value = null;
+      selectedDate.value = DateTime.now();
+
+      Get.back(); // close bottom sheet
+      Get.snackbar("Success", "Course created successfully");
+    } catch (e) {
+      log("Error, ${e}");
+
+      Get.snackbar("Error", "Failed to create course");
+    } finally {
+      isSaving.value = false;
+    }
+  }
+
+  @override
+  void onClose() {
+    courseNameController.dispose();
+    super.onClose();
   }
 }

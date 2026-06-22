@@ -1,3 +1,4 @@
+import 'dart:developer';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -27,6 +28,7 @@ class QuizController extends GetxController {
 
     if (result != null) {
       excelFile = File(result.files.single.path!);
+      log("$excelFile");
       update();
     }
   }
@@ -53,7 +55,7 @@ class QuizController extends GetxController {
       List<QuestionModel> questions = [];
 
       /// 🔥 Excel → List of Questions
-      for (int i = 1; i < sheet!.rows.length; i++) {
+      for (int i = 1; i < sheet.rows.length; i++) {
         final row = sheet.rows[i];
 
         questions.add(

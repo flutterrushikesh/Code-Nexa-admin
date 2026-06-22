@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "987364665134",
-    "project_id": "codenexa-cd585",
-    "storage_bucket": "codenexa-cd585.firebasestorage.app"
+    "project_number": "379649793791",
+    "project_id": "codenexa1",
+    "storage_bucket": "codenexa1.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:987364665134:android:5cf3f2a2c539f83c457cbf",
+        "mobilesdk_app_id": "1:379649793791:android:8b4d263322cf4ebf0ef6ca",
         "android_client_info": {
           "package_name": "com.example.code_nexa_admin"
         }
@@ -15,26 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyBmqDs1TSdwv_fxIZVkOwWtSFuLdYtTuf8"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": []
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:987364665134:android:be7fa2e49d5e3c2c457cbf",
-        "android_client_info": {
-          "package_name": "com.example.codenexa"
-        }
-      },
-      "oauth_client": [],
-      "api_key": [
-        {
-          "current_key": "AIzaSyBmqDs1TSdwv_fxIZVkOwWtSFuLdYtTuf8"
+          "current_key": "AIzaSyCRxOJDSiRhdXpuuU3e1qNba9rvmepO2LA"
         }
       ],
       "services": {

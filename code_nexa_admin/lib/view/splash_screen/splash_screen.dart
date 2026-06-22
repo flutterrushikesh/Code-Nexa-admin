@@ -10,7 +10,7 @@ class AdminSplashScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Future.delayed(const Duration(seconds: 3), () {
-      Get.offAll(() => const AdminHomeView());
+      Get.offAll(() => AdminHomeView());
     });
     return Scaffold(
       backgroundColor: AppColors.scaffoldBg, // soft amber

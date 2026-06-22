@@ -1,4 +1,6 @@
 import 'package:code_nexa_admin/view/custom_widgets/coustomize_appbar.dart';
+import 'package:code_nexa_admin/view/features/analytics/controller/analytics_controller.dart';
+import 'package:code_nexa_admin/view/features/analytics/view/student_analytics_screen.dart';
 
 import 'package:code_nexa_admin/view/features/upload_course_content/view/lecture_actions.dart';
 
@@ -9,6 +11,8 @@ import '../controller/lecture_controller.dart';
 
 class LecturesView extends StatelessWidget {
   final String courseName;
+  final aSontroller = Get.put(AnalyticsGetxController());
+
   LecturesView({super.key, required this.courseName});
 
   final controller = Get.put(LectureController());
@@ -20,7 +24,9 @@ class LecturesView extends StatelessWidget {
 
       body: Obx(() {
         if (controller.lectures.isEmpty) {
-          return const Center(child: Text("No lectures added yet"));
+          return Center(
+            child: Text("No lectures added yet", style: GoogleFonts.poppins()),
+          );
         }
         return ListView.builder(
           itemCount: controller.lectures.length,
@@ -41,6 +47,7 @@ class LecturesView extends StatelessWidget {
                     () => LectureActionOptions(
                       courseId: controller.courseId,
                       lectureId: lecture.lectureId,
+                      lectureTitle: lecture.lectureName,
                     ),
                   ),
                   trailing: Icon(Icons.arrow_forward_ios),
@@ -100,11 +107,35 @@ class LecturesView extends StatelessWidget {
         );
       }),
 
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: const Color(0xFF2D3C59),
-        shape: CircleBorder(),
-        onPressed: () => _showAddLectureBottomSheet(),
-        child: const Icon(Icons.add, color: Colors.white),
+      floatingActionButton: Container(
+        decoration: BoxDecoration(
+          color: Color(0xFF2D3C59),
+          borderRadius: BorderRadius.circular(30),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            IconButton(
+              // backgroundColor: const Color(0xFF2D3C59),
+              // shape: CircleBorder(),
+              onPressed: () => _showAddLectureBottomSheet(),
+              icon: const Icon(Icons.add, color: Colors.white),
+            ),
+            SizedBox(width: 12),
+            IconButton(
+              color: const Color(0xFF2D3C59),
+
+              onPressed: () {
+                Get.to(
+                  () => StudentAnalyticsScreen(),
+                  arguments: controller.courseId,
+                );
+              },
+              icon: const Icon(Icons.analytics, color: Colors.white),
+            ),
+          ],
+        ),
       ),
     );
   }

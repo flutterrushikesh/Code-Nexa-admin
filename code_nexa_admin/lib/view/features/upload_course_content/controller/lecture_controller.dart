@@ -58,6 +58,7 @@ class LectureController extends GetxController {
             "lectureName": lectureNameController.text.trim(),
             "videoLink": videoLinkController.text.trim(),
             "createdAt": Timestamp.now(),
+
             "expiresAt": Timestamp.fromDate(
               DateTime.now().add(const Duration(hours: 24)),
             ),

@@ -53,10 +53,11 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyBmqDs1TSdwv_fxIZVkOwWtSFuLdYtTuf8',
-    appId: '1:987364665134:android:5cf3f2a2c539f83c457cbf',
-    messagingSenderId: '987364665134',
-    projectId: 'codenexa-cd585',
-    storageBucket: 'codenexa-cd585.firebasestorage.app',
+    apiKey: 'AIzaSyCRxOJDSiRhdXpuuU3e1qNba9rvmepO2LA',
+    appId: '1:379649793791:android:8b4d263322cf4ebf0ef6ca',
+    messagingSenderId: '379649793791',
+    projectId: 'codenexa1',
+    storageBucket: 'codenexa1.firebasestorage.app',
   );
+
 }

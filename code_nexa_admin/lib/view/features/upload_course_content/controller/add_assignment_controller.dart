@@ -122,6 +122,7 @@ class AssignmentController extends GetxController {
       final assignment = AssignmentModel(
         title: title,
         pdfUrl: pdfUrl,
+        lectureId: lectureId,
         createdAt: Timestamp.now(),
       );
 
